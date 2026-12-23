@@ -43,10 +43,19 @@ details{margin-bottom:.8rem}summary{cursor:pointer}
 footer{text-align:center;color:var(--soft)}
 .js .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}.js .reveal.in{opacity:1;transform:none}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}}@keyframes flow{to{background-position:300% 0}}@keyframes hop{50%{transform:translateY(-6px)}}
-@media(max-width:760px){body{display:block}aside{height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6rem}aside small{display:none}.frame{height:calc(100vh - 7rem)}}
+i[data-i]{display:inline-flex;font-style:normal}svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+aside a,#new,#think,.chips button{display:flex;align-items:center;gap:.7rem}
+aside{background:var(--surface);gap:.2rem}#new{margin-bottom:.6rem;background:var(--bg)}
+#plus,#send,.copy{display:grid;place-items:center}#plus{border-radius:50%}
+#send{width:2.6rem;height:2.6rem;padding:0;flex:none;border-radius:50%}
+#think{background:none;color:var(--soft);font-size:1rem;padding:.4rem .8rem;gap:.35rem}#think[aria-pressed="true"]{background:#4f7df026;color:var(--a)}
+.card>i{color:var(--b);margin-bottom:.6rem}.card>i svg{width:1.8rem;height:1.8rem}.card button{margin-top:1rem}
+.copy{background:none;color:var(--soft);padding:.4rem;margin-top:.3rem}
+.chips button svg{color:var(--a)}
+@media(max-width:760px){aside span{display:none}body{display:block}aside{height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6rem}aside small{display:none}.frame{height:calc(100vh - 7rem)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<aside><b>Luna</b><small>a Nitrogen product</small><button type="button" id="new">✎ New chat</button><a href="#models">Models</a><a href="#why">Why Luna</a><a href="#faq">Questions</a></aside>
+<aside><b>Luna</b><small>a Nitrogen product</small><button type="button" id="new"><i data-i="edit"></i><span>New chat</span></button><a href="#models"><i data-i="grid"></i><span>Models</span></a><a href="#why"><i data-i="spark"></i><span>Why Luna</span></a><a href="#faq"><i data-i="help"></i><span>Questions</span></a></aside>
 <main>
 <div class="frame">
 <h1 aria-label="Hello, I’m Luna"></h1>
@@ -57,22 +66,23 @@ footer{text-align:center;color:var(--soft)}
       <div id="chip" hidden><span id="fname"></span><button type="button" id="drop" aria-label="Remove file">×</button></div>
       <textarea id="q" rows="1" aria-label="Message Luna" placeholder="Ask Luna anything"></textarea>
       <div class="tools">
-        <button type="button" id="plus" aria-label="Upload a file">+</button>
+        <button type="button" id="plus" aria-label="Upload a file"><i data-i="plus"></i></button>
+        <button type="button" id="think" aria-pressed="false"><i data-i="bulb"></i><span>Think</span></button>
         <input type="file" id="file" hidden accept="image/*,audio/*,.txt,.md,.csv,.json,.log,.js,.py,.html,.css">
         <select id="model" aria-label="Choose a model"><optgroup label="Natural Language Processing"><option value="nlp">Language 1.0</option></optgroup><optgroup label="Computer Vision"><option value="cv">Vision 1.0</option></optgroup><optgroup label="Predictive Analytics &amp; Machine Learning"><option value="trend">Trend 1.0</option></optgroup><optgroup label="Speech &amp; Audio Processing"><option value="speech">Scribe 1.0</option></optgroup><optgroup label="Robotics &amp; Physical Automation"><option value="rover">Rover Sim 1.0</option></optgroup></select>
-        <button id="send">Send</button>
+        <button id="send" aria-label="Send"><i data-i="send"></i></button>
       </div>
     </form>
-    <div class="chips"><button type="button">Help me move a lunch plan</button><button type="button">Why is the sky blue?</button><button type="button">Help me plan my day</button></div>
+    <div class="chips"><button type="button"><i data-i="edit"></i>Help me move a lunch plan</button><button type="button"><i data-i="help"></i>Why is the sky blue?</button><button type="button"><i data-i="cal"></i>Help me plan my day</button></div>
   </div>
 <p id="note">Luna runs on your device and can make mistakes.</p>
 </div>
 <section id="models"><h2 class="reveal grad">Models</h2><div class="cards">
-  <div class="reveal"><div class="card"><h3>Natural Language Processing</h3><span class="grad">Language 1.0</span><p>Chat, writing and reading text files.</p><button type="button" data-m="nlp">Try it</button></div></div>
-  <div class="reveal"><div class="card"><h3>Computer Vision</h3><span class="grad">Vision 1.0</span><p>Guesses what’s in a picture.</p><button type="button" data-m="cv">Try it</button></div></div>
-  <div class="reveal"><div class="card"><h3>Predictive Analytics &amp; Machine Learning</h3><span class="grad">Trend 1.0</span><p>Forecasts your numbers with a straight-line fit.</p><button type="button" data-m="trend">Try it</button></div></div>
-  <div class="reveal"><div class="card"><h3>Speech &amp; Audio Processing</h3><span class="grad">Scribe 1.0</span><p>Turns English speech in an audio file into text.</p><button type="button" data-m="speech">Try it</button></div></div>
-  <div class="reveal"><div class="card"><h3>Robotics &amp; Physical Automation</h3><span class="grad">Rover Sim 1.0</span><p>Drives a simulated robot from your commands.</p><button type="button" data-m="rover">Try it</button></div></div>
+  <div class="reveal"><div class="card"><i data-i="chat"></i><h3>Natural Language Processing</h3><span class="grad">Language 1.0</span><p>Chat, writing and reading text files.</p><button type="button" data-m="nlp">Try it</button></div></div>
+  <div class="reveal"><div class="card"><i data-i="eye"></i><h3>Computer Vision</h3><span class="grad">Vision 1.0</span><p>Guesses what’s in a picture.</p><button type="button" data-m="cv">Try it</button></div></div>
+  <div class="reveal"><div class="card"><i data-i="chart"></i><h3>Predictive Analytics &amp; Machine Learning</h3><span class="grad">Trend 1.0</span><p>Forecasts your numbers with a straight-line fit.</p><button type="button" data-m="trend">Try it</button></div></div>
+  <div class="reveal"><div class="card"><i data-i="mic"></i><h3>Speech &amp; Audio Processing</h3><span class="grad">Scribe 1.0</span><p>Turns English speech in an audio file into text.</p><button type="button" data-m="speech">Try it</button></div></div>
+  <div class="reveal"><div class="card"><i data-i="bot"></i><h3>Robotics &amp; Physical Automation</h3><span class="grad">Rover Sim 1.0</span><p>Drives a simulated robot from your commands.</p><button type="button" data-m="rover">Try it</button></div></div>
 </div></section>
 <section id="why"><h2 class="reveal grad">Why Luna?</h2><div class="cards">
   <div class="reveal"><div class="card"><h3>Private chats</h3>Your messages are processed on your own device.</div></div>
@@ -101,12 +111,19 @@ const persona=Promise.all(['whoami.txt','Nitrogen_AI_Constitution.md'].map(f=>fe
 });
 let engine,busy=false,smart=false;
 const opts=()=>smart?{extra_body:{enable_thinking:false}}:{};
+let deep=false;
+const P={edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',spark:'M12 3c1 5 4 8 9 9-5 1-8 4-9 9-1-5-4-8-9-9 5-1 8-4 9-9z',help:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',plus:'M12 5v14M5 12h14',send:'M12 19V5M6 11l6-6 6 6',stop:'M7 7h10v10H7z',bulb:'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',chat:'M4 5h16v11H9l-5 4z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',bot:'M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1'};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[k]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
+$('think').onclick=()=>{deep=!deep;$('think').setAttribute('aria-pressed',deep);if(deep&&engine&&!smart)$('note').textContent='Think needs the larger model, which this device isn’t running.'};
 const bottom=()=>log.scrollTop=log.scrollHeight;
 function add(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;log.appendChild(d);bottom();return d}
 let file=null,vision=null,stopped=false;
 const mode=()=>$('model').value;
 function refresh(){
-  $('send').textContent=busy&&mode()==='nlp'?'Stop':'Send';
+  const stopping=busy&&mode()==='nlp';
+  $('send').innerHTML=icon(stopping?'stop':'send');$('send').setAttribute('aria-label',stopping?'Stop':'Send');
+  $('think').hidden=mode()!=='nlp';
   $('send').disabled=busy?mode()!=='nlp':mode()==='nlp'&&!engine;
   $('model').disabled=$('plus').disabled=busy;
   $('load').hidden=!!engine||mode()!=='nlp';
@@ -208,9 +225,11 @@ async function ask(t){
       content='Request: '+goal+'\nAnswer it using these notes from the full text:\n'+text;
     }
     if(stopped)throw new Error('stopped');
-    const stream=await engine.chat.completions.create({messages:[system,...(long?[]:history.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:800,temperature:0.6,...opts()});
-    for await(const c of stream){reply=(reply+(c.choices[0]?.delta?.content||'')).replace(/<think>[\s\S]*?<\/think>\s*/g,'');if(reply){out.textContent=reply;bottom()}}
-    if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent='Stopped.';
+    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:deep&&smart?1800:800,temperature:0.5,...(smart?{extra_body:{enable_thinking:deep}}:{})});
+    let raw='';
+    for await(const c of stream){raw+=c.choices[0]?.delta?.content||'';reply=raw.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,'');if(reply){out.textContent=reply;bottom()}}
+    if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent=stopped?'Stopped.':'I ran out of room while thinking. Try a shorter question or turn Think off.';
+    if(reply){const b=document.createElement('button');b.type='button';b.className='copy';b.setAttribute('aria-label','Copy reply');b.innerHTML=icon('copy');b.onclick=()=>navigator.clipboard?.writeText(reply).catch(()=>{});out.append(document.createElement('br'),b)}
   }catch(e){out.textContent=reply||(stopped?'Stopped.':'Something went wrong. Please try again.')}
   setBusy(false);
 }
