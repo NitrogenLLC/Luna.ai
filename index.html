@@ -58,11 +58,8 @@ footer{text-align:center;color:var(--soft)}
       <textarea id="q" rows="1" aria-label="Message Luna" placeholder="Ask Luna anything"></textarea>
       <div class="tools">
         <button type="button" id="plus" aria-label="Upload a file">+</button>
-        <input type="file" id="file" hidden accept="image/*,.txt,.md,.csv,.json,.log,.js,.py,.html,.css">
-        <select id="model" aria-label="Choose a model">
-          <option value="nlp">Language 1.0</option><option value="cv">Vision 1.0</option>
-          <option disabled>Predictive Analytics 1.0 (soon)</option><option disabled>Speech &amp; Audio 1.0 (soon)</option><option disabled>Robotics 1.0 (soon)</option>
-        </select>
+        <input type="file" id="file" hidden accept="image/*,audio/*,.txt,.md,.csv,.json,.log,.js,.py,.html,.css">
+        <select id="model" aria-label="Choose a model"><optgroup label="Natural Language Processing"><option value="nlp">Language 1.0</option></optgroup><optgroup label="Computer Vision"><option value="cv">Vision 1.0</option></optgroup><optgroup label="Predictive Analytics &amp; Machine Learning"><option value="trend">Trend 1.0</option></optgroup><optgroup label="Speech &amp; Audio Processing"><option value="speech">Scribe 1.0</option></optgroup><optgroup label="Robotics &amp; Physical Automation"><option value="rover">Rover Sim 1.0</option></optgroup></select>
         <button id="send">Send</button>
       </div>
     </form>
@@ -70,12 +67,12 @@ footer{text-align:center;color:var(--soft)}
   </div>
 <p id="note">Luna runs on your device and can make mistakes.</p>
 </div>
-<section id="models"><h2 class="reveal grad">Five models</h2><div class="cards">
-  <div class="reveal"><div class="card"><h3>Natural Language Processing</h3><span class="grad">Version 1.0</span><p>Chat, writing and answering questions.</p><button type="button" id="try">Try it</button></div></div>
-  <div class="reveal"><div class="card"><h3>Computer Vision</h3><span class="grad">Version 1.0</span><p>Naming what’s in a picture.</p><button type="button" id="try2">Try it</button></div></div>
-  <div class="reveal"><div class="card"><h3>Predictive Analytics &amp; Machine Learning</h3><span class="grad">Version 1.0</span><p>Finding patterns and forecasting from data.</p><em>Coming soon</em></div></div>
-  <div class="reveal"><div class="card"><h3>Speech &amp; Audio Processing</h3><span class="grad">Version 1.0</span><p>Listening, transcribing and speaking.</p><em>Coming soon</em></div></div>
-  <div class="reveal"><div class="card"><h3>Robotics &amp; Physical Automation</h3><span class="grad">Version 1.0</span><p>Helping machines act in the real world.</p><em>Coming soon</em></div></div>
+<section id="models"><h2 class="reveal grad">Models</h2><div class="cards">
+  <div class="reveal"><div class="card"><h3>Natural Language Processing</h3><span class="grad">Language 1.0</span><p>Chat, writing and reading text files.</p><button type="button" data-m="nlp">Try it</button></div></div>
+  <div class="reveal"><div class="card"><h3>Computer Vision</h3><span class="grad">Vision 1.0</span><p>Guesses what’s in a picture.</p><button type="button" data-m="cv">Try it</button></div></div>
+  <div class="reveal"><div class="card"><h3>Predictive Analytics &amp; Machine Learning</h3><span class="grad">Trend 1.0</span><p>Forecasts your numbers with a straight-line fit.</p><button type="button" data-m="trend">Try it</button></div></div>
+  <div class="reveal"><div class="card"><h3>Speech &amp; Audio Processing</h3><span class="grad">Scribe 1.0</span><p>Turns English speech in an audio file into text.</p><button type="button" data-m="speech">Try it</button></div></div>
+  <div class="reveal"><div class="card"><h3>Robotics &amp; Physical Automation</h3><span class="grad">Rover Sim 1.0</span><p>Drives a simulated robot from your commands.</p><button type="button" data-m="rover">Try it</button></div></div>
 </div></section>
 <section id="why"><h2 class="reveal grad">Why Luna?</h2><div class="cards">
   <div class="reveal"><div class="card"><h3>Private chats</h3>Your messages are processed on your own device.</div></div>
@@ -95,7 +92,13 @@ let n=0;const h=document.querySelector('h1');
 'Hello, I’m Luna'.split(' ').forEach(word=>{const w=document.createElement('b');w.setAttribute('aria-hidden','true');w.style.cssText='display:inline-block;font-weight:400';for(const ch of word){const s=document.createElement('span');s.textContent=ch;s.style.setProperty('--i',n++);w.appendChild(s)}h.append(w,' ')});
 if('IntersectionObserver'in window){document.documentElement.classList.add('js');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}));document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-const system={role:'system',content:'You are Luna, a friendly, helpful AI made by Nitrogen, running in the visitor’s browser. Be warm and brief. Say when you are unsure.'};
+const repo='https://raw.githubusercontent.com/NitrogenLLC/Luna.ai/refs/heads/main/';
+const system={role:'system',content:'You are Luna, a female AI assistant by Nitrogen LLC. You run locally on the user’s computer, responding to the multimedia that they send to you. You have no age, but you are from the United States of America, specifically Georgia.'};
+const persona=Promise.all(['whoami.txt','Nitrogen_AI_Constitution.md'].map(f=>fetch(repo+f).then(r=>r.ok?r.text():'').catch(()=>''))).then(([who,rules])=>{
+  if(who)system.content=who;
+  if(rules)system.content+='\n\nNitrogen AI Constitution:\n'+rules.slice(0,3000);
+  system.content+='\nAnswer directly and accurately. Say when you are unsure.';
+});
 let engine,busy=false,smart=false;
 const opts=()=>smart?{extra_body:{enable_thinking:false}}:{};
 const bottom=()=>log.scrollTop=log.scrollHeight;
@@ -107,16 +110,51 @@ function refresh(){
   $('send').disabled=busy?mode()!=='nlp':mode()==='nlp'&&!engine;
   $('model').disabled=$('plus').disabled=busy;
   $('load').hidden=!!engine||mode()!=='nlp';
-  $('q').placeholder=mode()==='cv'?'Upload a picture, then press Send':'Ask Luna anything';
+  $('q').placeholder={nlp:'Ask Luna anything',cv:'Upload a picture, then press Send',trend:'Type numbers in order, like 3, 5, 8, 12',speech:'Upload an audio file, then press Send',rover:'Try: forward 3, right, forward 2'}[mode()];
 }
 function setBusy(v){busy=v;refresh()}
 function setFile(f){file=f;$('chip').hidden=!f;$('fname').textContent=f?f.name:'';$('file').value=''}
 $('plus').onclick=()=>$('file').click();
 $('drop').onclick=()=>setFile(null);
-$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;setFile(f);$('model').value=f.type.startsWith('image/')?'cv':'nlp';refresh()};
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;setFile(f);$('model').value=f.type.startsWith('image/')?'cv':f.type.startsWith('audio/')?'speech':mode()==='trend'?'trend':'nlp';refresh()};
 $('model').onchange=refresh;
 const go=m=>{if(!busy){$('model').value=m;refresh()}document.querySelector('.frame').scrollIntoView({behavior:'smooth'})};
-$('try').onclick=()=>go('nlp');$('try2').onclick=()=>go('cv');
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go(b.dataset.m));
+const lib=()=>import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5');
+let scribe=null,bot={x:3,y:3,d:0};
+async function hear(){
+  if(!file||!file.type.startsWith('audio/')){add('Upload an audio file with the + button first.');return}
+  const url=URL.createObjectURL(file);add('📎 '+file.name,true);setFile(null);setBusy(true);
+  const out=add('Listening… the first time downloads the speech model.');
+  try{
+    if(!scribe){const {pipeline}=await lib();scribe=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny.en')}
+    out.textContent=(await scribe(url,{chunk_length_s:30,stride_length_s:5})).text.trim()||'I didn’t hear any words.';
+  }catch(e){out.textContent='I couldn’t transcribe that: '+(e?.message||e)}
+  URL.revokeObjectURL(url);setBusy(false);bottom();
+}
+async function trend(){
+  const text=file?await file.text():$('q').value;
+  const y=(text.match(/-?\d+(\.\d+)?/g)||[]).map(Number),n=y.length;
+  if(n<3){add('Give me at least 3 numbers in order (a file should hold a single column).');return}
+  add(file?'📎 '+file.name:text,true);setFile(null);$('q').value='';
+  const mx=(n-1)/2,my=y.reduce((a,b)=>a+b)/n;
+  let top=0,bot2=0;y.forEach((v,i)=>{top+=(i-mx)*(v-my);bot2+=(i-mx)**2});
+  const m=top/bot2,next=[0,1,2].map(k=>+(my+m*(n+k-mx)).toFixed(2));
+  add('Next three, if the straight-line trend holds: '+next.join(', ')+'\nAverage change per step: '+m.toFixed(2)+'\nThis is a simple estimate, not a guarantee.');
+}
+function rover(){
+  const text=$('q').value.toLowerCase(),cmds=[...text.matchAll(/(forward|back|left|right|reset)\s*(\d*)/g)];
+  if(!cmds.length){add('Use forward, back, left, right or reset.');return}
+  add($('q').value,true);$('q').value='';
+  for(const [,c,num] of cmds){
+    if(c==='reset')bot={x:3,y:3,d:0};
+    else if(c==='left')bot.d=(bot.d+3)%4;
+    else if(c==='right')bot.d=(bot.d+1)%4;
+    else{const k=Math.min(+num||1,6)*(c==='back'?-1:1),[dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][bot.d];bot.x=Math.max(0,Math.min(6,bot.x+dx*k));bot.y=Math.max(0,Math.min(6,bot.y+dy*k))}
+  }
+  let grid='';for(let r=0;r<7;r++){for(let c=0;c<7;c++)grid+=r===bot.y&&c===bot.x?'🤖':'⬜';grid+='\n'}
+  add('Simulation (no real robot), facing '+['north','east','south','west'][bot.d]+':\n'+grid);
+}
 async function see(){
   if(!file||!file.type.startsWith('image/')){add('Upload a picture with the + button first.');return}
   const url=URL.createObjectURL(file),mine=add('',true),img=document.createElement('img');
@@ -146,12 +184,12 @@ $('load').onclick=async()=>{
 async function ask(t){
   const f=file;let extra='';
   if(f){
-    if(f.type.startsWith('image/')){add('Switch to Vision 1.0 for pictures, or remove the file.');return}
+    if(/^(image|audio)\//.test(f.type)){add('Pick Vision 1.0 for pictures or Scribe 1.0 for audio, or remove the file.');return}
     const text=await f.text();
     extra='\n\nAttached file "'+f.name+'"'+':\n'+text;
     setFile(null);
   }
-  setBusy(true);add(t+(f?'\n📎 '+f.name:''),true);$('q').value='';
+  await persona;setBusy(true);add(t+(f?'\n📎 '+f.name:''),true);$('q').value='';
   const out=add('');out.innerHTML='<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>';
   const user={role:'user',content:t};let reply='';
   try{
@@ -170,7 +208,7 @@ async function ask(t){
       content='Request: '+goal+'\nAnswer it using these notes from the full text:\n'+text;
     }
     if(stopped)throw new Error('stopped');
-    const stream=await engine.chat.completions.create({messages:[system,...(long?[]:history.slice(-8).map(m=>({role:m.role,content:m.content.slice(0,1000)}))),{role:'user',content}],stream:true,max_tokens:800,temperature:0.6,...opts()});
+    const stream=await engine.chat.completions.create({messages:[system,...(long?[]:history.slice(-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:800,temperature:0.6,...opts()});
     for await(const c of stream){reply=(reply+(c.choices[0]?.delta?.content||'')).replace(/<think>[\s\S]*?<\/think>\s*/g,'');if(reply){out.textContent=reply;bottom()}}
     if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent='Stopped.';
   }catch(e){out.textContent=reply||(stopped?'Stopped.':'Something went wrong. Please try again.')}
@@ -179,7 +217,7 @@ async function ask(t){
 $('f').onsubmit=e=>{
   e.preventDefault();
   if(busy){if(mode()==='nlp'){stopped=true;engine.interruptGenerate()}return}
-  if(mode()==='cv'){see();return}
+  const other={cv:see,speech:hear,trend,rover}[mode()];if(other){other();return}
   if(!engine)return;
   const t=$('q').value.trim()||(file?'Summarize this file.':'');if(t)ask(t);
 };
