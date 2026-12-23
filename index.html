@@ -51,7 +51,7 @@ footer{text-align:center;color:var(--soft)}
 <div class="frame">
 <h1 aria-label="Hello, I’m Luna"></h1>
 <div id="log" aria-live="polite"><div class="msg">Wake me up, then ask me anything.</div></div>
-<button id="load" type="button">Wake Luna (about 1 GB or more)</button>
+<button id="load" type="button">Wake Luna (about 2.5 GB)</button>
 <div class="bar"><i id="bar"></i></div>
 <form id="f">
       <div id="chip" hidden><span id="fname"></span><button type="button" id="drop" aria-label="Remove file">×</button></div>
@@ -96,7 +96,8 @@ let n=0;const h=document.querySelector('h1');
 if('IntersectionObserver'in window){document.documentElement.classList.add('js');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}));document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const system={role:'system',content:'You are Luna, a friendly, helpful AI made by Nitrogen, running in the visitor’s browser. Be warm and brief. Say when you are unsure.'};
-let engine,busy=false;
+let engine,busy=false,smart=false;
+const opts=()=>smart?{extra_body:{enable_thinking:false}}:{};
 const bottom=()=>log.scrollTop=log.scrollHeight;
 function add(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;log.appendChild(d);bottom();return d}
 let file=null,vision=null,stopped=false;
@@ -134,10 +135,12 @@ $('load').onclick=async()=>{
     const gpu=await navigator.gpu?.requestAdapter();
     if(!gpu){$('note').textContent='This browser or device can’t run Luna (WebGPU is unavailable).';return}
     const {CreateMLCEngine}=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.83/+esm');
-    const model='Qwen2.5-1.5B-Instruct-'+(gpu.features.has('shader-f16')?'q4f16_1':'q4f32_1')+'-MLC';
-    engine=await CreateMLCEngine(model,{initProgressCallback:p=>{$('note').textContent=p.text;$('bar').style.width=p.progress*100+'%'}});
+    const progress={initProgressCallback:p=>{$('note').textContent=p.text;$('bar').style.width=p.progress*100+'%'}};
+    const f16=gpu.features.has('shader-f16'),small='Qwen2.5-1.5B-Instruct-'+(f16?'q4f16_1':'q4f32_1')+'-MLC';
+    try{if(!f16)throw 0;engine=await CreateMLCEngine('Qwen3-4B-q4f16_1-MLC',progress);smart=true}
+    catch(e){engine=await CreateMLCEngine(small,progress)}
     refresh();$('q').focus();
-    $('note').textContent='Luna is running on your device. She can make mistakes.';
+    $('note').textContent=(smart?'Luna is running on your device.':'Luna is running a lighter model on this device.')+' She can make mistakes.';
   }catch(e){$('load').disabled=false;$('bar').style.width='0';$('note').textContent='Luna couldn’t start: '+(e?.message||e)}
 };
 async function ask(t){
@@ -159,16 +162,16 @@ async function ask(t){
         const notes=[],parts=Math.ceil(text.length/3000);
         for(let i=0;i<parts&&!stopped;i++){
           out.textContent='Reading part '+(i+1)+' of '+parts+'…';
-          const r=await engine.chat.completions.create({messages:[{role:'user',content:'Request: '+goal+'\nWrite very short notes on what in this text matters for the request.\n\n'+text.slice(i*3000,(i+1)*3000)}],max_tokens:150});
-          notes.push(r.choices[0].message.content||'');
+          const r=await engine.chat.completions.create({messages:[{role:'user',content:'Request: '+goal+'\nWrite very short notes on what in this text matters for the request.\n\n'+text.slice(i*3000,(i+1)*3000)}],max_tokens:150,...opts()});
+          notes.push((r.choices[0].message.content||'').replace(/<think>[\s\S]*?<\/think>/g,''));
         }
         text=notes.join('\n');
       }
       content='Request: '+goal+'\nAnswer it using these notes from the full text:\n'+text;
     }
     if(stopped)throw new Error('stopped');
-    const stream=await engine.chat.completions.create({messages:[system,...(long?[]:history.slice(-4).map(m=>({role:m.role,content:m.content.slice(0,1000)}))),{role:'user',content}],stream:true,max_tokens:800});
-    for await(const c of stream){reply+=c.choices[0]?.delta?.content||'';if(reply){out.textContent=reply;bottom()}}
+    const stream=await engine.chat.completions.create({messages:[system,...(long?[]:history.slice(-8).map(m=>({role:m.role,content:m.content.slice(0,1000)}))),{role:'user',content}],stream:true,max_tokens:800,temperature:0.6,...opts()});
+    for await(const c of stream){reply=(reply+(c.choices[0]?.delta?.content||'')).replace(/<think>[\s\S]*?<\/think>\s*/g,'');if(reply){out.textContent=reply;bottom()}}
     if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent='Stopped.';
   }catch(e){out.textContent=reply||(stopped?'Stopped.':'Something went wrong. Please try again.')}
   setBusy(false);
