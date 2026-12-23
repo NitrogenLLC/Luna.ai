@@ -99,8 +99,8 @@ select{background:transparent;border-radius:.6rem;color:var(--soft)}select optio
 <main>
 <div class="frame">
 <h1 aria-label="Hello, I’m Luna"></h1>
-<div id="log" aria-live="polite"><div class="msg">Wake me up, then ask me anything.</div></div>
-<button id="load" type="button">Wake Luna (about 2.5 GB)</button>
+<div id="log" aria-live="polite"><div class="msg">Once I’m awake, ask me anything.</div></div>
+<button id="load" type="button">Download Luna (about 2.5 GB)</button>
 <button id="boost" type="button" hidden>Boost Argon (about 5 GB, needs a strong graphics card)</button>
 <div class="bar"><i id="bar"></i></div>
 <form id="f">
@@ -315,6 +315,8 @@ chips.forEach(c=>c.onclick=()=>{if(busy)return;go('nlp');if(engine)ask(c.textCon
 refresh();
 new MutationObserver(()=>document.body.classList.toggle('talking',log.children.length>1)).observe(log,{childList:true});
 $('new').onclick=()=>{if(busy)return;history.length=0;while(log.children.length>1)log.lastChild.remove();setFile(null);$('q').value='';scrollTo(0,0)};
+// start the download on launch (skipped when the browser asks to save data)
+if(!navigator.connection?.saveData)$('load').click();
 document.querySelectorAll('.card').forEach(c=>c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')});
 </script><canvas id="snow" aria-hidden="true"></canvas>
 <button type="button" id="snowbtn" aria-label="Snow" title="Snow"><span class="material-symbols-rounded" aria-hidden="true">ac_unit</span></button>
