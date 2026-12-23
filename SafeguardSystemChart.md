@@ -1,7 +1,7 @@
 ## Safeguards (System-Chart, Version 1)
 The allowed and banned areas for Luna to read, interpret, and resolve.
 
-"Bad" (non-clean images) that are detected by Luna will be reported and flagged using a third-party tool. The image and possibly the last message may be shared when a report is made.
+[Future Update In V2] "Bad" (non-clean images) that are detected by Luna will be reported and flagged using a third-party tool. The image and possibly the last message may be shared when a report is made.
 
 | Topic | Not Allowed | Allowed |
 | --- | --- | --- | 
