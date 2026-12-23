@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luna, a Nitrogen product</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&icon_names=add,arrow_upward,auto_awesome,bar_chart,calendar_today,chat_bubble,code,content_copy,edit_square,grid_view,help,lightbulb,mic,stop,visibility&display=block">
 <style>
 :root{--bg:#fff;--surface:#f0f4f9;--ink:#1f1f1f;--soft:#5f6368;--a:#4f7df0;--b:#9a63d8;--c:#d9688a;--g:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#131314;--surface:#1e1f20;--ink:#e3e3e3;--soft:#a8abb0;color-scheme:dark}}
@@ -56,7 +58,38 @@ aside{background:var(--surface);gap:.2rem}#new{margin-bottom:.6rem;background:va
 .md table{border-collapse:collapse;display:block;overflow-x:auto}.md td,.md th{border:1px solid #8886;padding:.3rem .7rem}.md a{color:var(--a)}
 .acts{display:flex;gap:.3rem;align-items:center}.copy{font-size:.95rem}
 @media(max-width:760px){aside span{display:none}body{display:block}aside{height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6rem}aside small{display:none}.frame{height:calc(100vh - 7rem)}}
+/* Redesign: warm paper calm + luminous gradient */
+:root{--bg:#faf9f5;--surface:#f0eee6;--raised:#fff;--line:#e3e0d5;--ink:#1f1e1d;--soft:#6b6961;--a:#3f73e8;--b:#8f62d6;--c:#d0704f;--send:#c4623f}
+@media(prefers-color-scheme:dark){:root{--bg:#1f1e1d;--surface:#181817;--raised:#2b2a28;--line:#3d3b37;--ink:#eeece5;--soft:#aaa79d;--a:#83aaff;--b:#bd98f2;--c:#e79a7b}}
+body{font:1rem/1.65 Figtree,system-ui,sans-serif;grid-template-columns:16rem minmax(0,1fr)}
+aside{border-right:1px solid var(--line)}
+aside b,h1,h2,h3,.msg:not(.me){font-family:"Source Serif 4",Georgia,serif}
+aside a,#new{border-radius:.7rem;padding:.5rem .75rem}
+aside a:hover,#new:hover{transform:none}
+#new{background:var(--raised);border:1px solid var(--line)}
+.frame{max-width:48rem;position:relative;isolation:isolate}
+.frame::before{content:"";position:absolute;z-index:-1;inset:auto 8% 18%;height:14rem;border-radius:50%;background:linear-gradient(90deg,var(--a),var(--b),var(--c));filter:blur(90px);opacity:.16}
+h1{font-size:clamp(2.1rem,5vw,3.1rem);letter-spacing:-.015em}
+form{background:var(--raised);border:1px solid var(--line);border-radius:1.6rem;box-shadow:0 8px 28px #0000000f}
+form:focus-within{border-color:var(--b);box-shadow:0 8px 34px #8f62d633}
+textarea{min-height:3.2rem}
+button{color:var(--bg)}button:hover:enabled{transform:none;filter:brightness(1.1)}
+#send{background:var(--send);color:#fff;border-radius:.8rem}
+select{background:transparent;border-radius:.6rem;color:var(--soft)}select option,select optgroup{background:var(--raised);color:var(--ink)}
+.chips button{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:.92rem}
+.chips button:hover:enabled{background:var(--surface)}
+#boost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#load{color:#fff;font-weight:500;background:linear-gradient(90deg,#3f73e8,#8f62d6,#c4623f)}
+.msg:not(.me){font-size:1.08rem;max-width:100%}
+.me{background:var(--surface);border-radius:1.2rem}
+.md pre{border:1px solid var(--line);font-size:.88rem}
+.card,details{background:var(--raised);border:1px solid var(--line);border-radius:1.1rem}
+.card:hover{transform:none;border-color:var(--b)}
+#note{font-size:.8rem}
+@media(max-width:760px){body{display:block}aside{border-right:0;border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;font-size:1.3rem;line-height:1;width:1em;overflow:hidden;white-space:nowrap;display:inline-block;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased}
+.card>i .material-symbols-rounded{font-size:1.9rem}.chips button .material-symbols-rounded{color:var(--a)}
 </style></head><body>
 <aside><b>Luna</b><small>a Nitrogen product</small><button type="button" id="new"><i data-i="edit"></i><span>New chat</span></button><a href="#models"><i data-i="grid"></i><span>Models</span></a><a href="#why"><i data-i="spark"></i><span>Why Luna</span></a><a href="#faq"><i data-i="help"></i><span>Questions</span></a></aside>
 <main>
@@ -139,8 +172,8 @@ function actions(out,reply){
   bar.append(tool(icon('copy'),()=>navigator.clipboard?.writeText(reply).catch(()=>{}),'Copy reply'),tool('.md',()=>save(reply,'md'),'Save reply as Markdown'),tool('.txt',()=>save(reply,'txt'),'Save reply as text'));
   out.append(bar);
 }
-const P={edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',spark:'M12 3c1 5 4 8 9 9-5 1-8 4-9 9-1-5-4-8-9-9 5-1 8-4 9-9z',help:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',plus:'M12 5v14M5 12h14',send:'M12 19V5M6 11l6-6 6 6',stop:'M7 7h10v10H7z',bulb:'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',chat:'M4 5h16v11H9l-5 4z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',bot:'M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1'};
-const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[k]+'"/></svg>';
+const P={edit:'edit_square',grid:'grid_view',spark:'auto_awesome',help:'help',plus:'add',send:'arrow_upward',stop:'stop',bulb:'lightbulb',cal:'calendar_today',chat:'chat_bubble',eye:'visibility',chart:'bar_chart',mic:'mic',bot:'code',copy:'content_copy'};
+const icon=k=>'<span class="material-symbols-rounded" aria-hidden="true" translate="no">'+P[k]+'</span>';
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
 $('think').onclick=()=>{deep=!deep;$('think').setAttribute('aria-pressed',deep);if(deep&&engine&&!smart)$('note').textContent='Think needs the larger model, which this device isn’t running.'};
 const bottom=()=>log.scrollTop=log.scrollHeight;
