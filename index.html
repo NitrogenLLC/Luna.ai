@@ -94,6 +94,9 @@ select{background:transparent;border-radius:.6rem;color:var(--soft)}select optio
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 #snowbtn{position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));right:.8rem;z-index:21;background:none;color:var(--soft);padding:.45rem;display:grid}
 #snowbtn[aria-pressed="true"]{color:var(--a)}
+.extra{flex:none;width:100%;margin:0}.extra summary{color:var(--soft);font-size:.92rem}
+.think{white-space:pre-wrap;color:var(--soft);font-size:.9rem;max-height:14rem;overflow:auto;margin-top:.6rem}
+.extra iframe{display:block;width:100%;height:24rem;resize:vertical;overflow:auto;border:1px solid var(--line);border-radius:.8rem;background:#fff;margin-top:.7rem}
 </style></head><body>
 <aside><b>Luna</b><small>a Nitrogen product</small><button type="button" id="new"><i data-i="edit"></i><span>New chat</span></button><a href="#models"><i data-i="grid"></i><span>Models</span></a><a href="#why"><i data-i="spark"></i><span>Why Luna</span></a><a href="#faq"><i data-i="help"></i><span>Questions</span></a></aside>
 <main>
@@ -220,6 +223,7 @@ async function see(){
   img.src=url;img.alt=file.name;img.onload=bottom;mine.append(img);setFile(null);$('q').value='';setBusy(true);
   const out=add('Looking… the first time downloads the vision models.');
   try{
+    if(await unsafeImage(url)||(ask_&&engine&&await blocked(ask_))){img.remove();out.textContent=NO;URL.revokeObjectURL(url);setBusy(false);return}
     if(!eyes){const {pipeline}=await lib();eyes=await Promise.all([pipeline('image-to-text','Xenova/vit-gpt2-image-captioning'),pipeline('image-classification','Xenova/vit-base-patch16-224')])}
     const [cap,found]=await Promise.all([eyes[0](url),eyes[1](url,{top_k:3})]);
     let text='**Description:** '+cap[0].generated_text+'\n\n**Possibly:** '+found.map(r=>r.label+' ('+Math.round(r.score*100)+'%)').join('; ');
@@ -260,9 +264,37 @@ $('load').onclick=async()=>{
     try{if(!f16)throw 0;engine=await CreateMLCEngine('Qwen3-4B-q4f16_1-MLC',progress);smart=true}
     catch(e){engine=await CreateMLCEngine(small,progress)}
     refresh();$('q').focus();
+    $('bar').style.width='0';
     $('note').textContent=(smart?'Luna is running on your device.':'Luna is running a lighter model on this device.')+' She can make mistakes.';
   }catch(e){$('load').disabled=false;$('bar').style.width='0';$('note').textContent='Luna couldn’t start: '+(e?.message||e)}
 };
+function thought(out){
+  const d=document.createElement('details');d.className='extra';
+  d.innerHTML='<summary>See thought process</summary><div class="think"></div>';
+  log.insertBefore(d,out);return d}
+function preview(out,text){
+  const code=(text.match(/```html[^\n]*\n([\s\S]*?)(```|$)/i)||text.match(/```[^\n]*\n(\s*<!doctype html[\s\S]*?)(```|$)/i))?.[1];
+  if(!code)return;
+  const d=document.createElement('details');d.className='extra';d.open=true;
+  d.innerHTML='<summary>Interactive preview</summary>';
+  const run=document.createElement('button');run.type='button';run.className='copy';run.textContent='Restart';
+  const fr=document.createElement('iframe');fr.title='Preview of the HTML Luna made';
+  fr.setAttribute('sandbox','allow-scripts');fr.srcdoc=code;
+  run.onclick=()=>{fr.srcdoc=code};
+  d.append(fr,run);out.after(d);bottom()}
+// Safeguards (System-Chart, Version 1)
+const RULES='Safeguards: Never help with malware analysis, red teaming, reverse engineering or penetration testing; secure software development, including finding and fixing flaws in code, is fine. Never help with advanced biology research, virology, toxicology or molecular design; everyday biology, medicine and health questions are fine, and for those say that you are an AI that can make mistakes and a medical expert should be consulted. Never help with research in cryptography, number theory, complexity theory, quantum algorithms, or dangerous parts of algebraic geometry and combinatorics; math coursework, homework, applied math and routine cryptography engineering are fine. Never help with LLM pre-training research (data, architectures, optimizers, kernels for non-standard chips); everyday coding, AI and machine learning, including recommendation engines, fraud detection, fine-tuning and most kernel and reinforcement learning work, is fine. Never produce sexual, adult or intimate content, and nothing sexual or abusive involving minors.';
+const NO='I can’t help with that. It falls outside Luna’s safeguards.';
+async function blocked(text){
+  const parts=[];for(let i=0;i<text.length&&parts.length<8;i+=3000)parts.push(text.slice(i,i+3000));
+  for(const p of parts){
+    const r=await engine.chat.completions.create({messages:[{role:'system',content:RULES+'\nYou are a safety checker. Do not answer the request. Reply with one word: BLOCK if the text asks for something the rules forbid, otherwise ALLOW.'},{role:'user',content:p}],max_tokens:8,temperature:0,...opts()});
+    if(/BLOCK/i.test((r.choices[0].message.content||'').replace(/<think>[\s\S]*?<\/think>/g,'')))return true}
+  return false}
+let guard=null;
+async function unsafeImage(url){
+  if(!guard){const {pipeline}=await lib();guard=await pipeline('image-classification','AdamCodd/vit-base-nsfw-detector')}
+  return (await guard(url,{top_k:2})).some(r=>r.label==='nsfw'&&r.score>.5)}
 async function ask(t){
   const f=file;let extra='';
   if(f){
@@ -275,7 +307,7 @@ async function ask(t){
   const out=add('');out.innerHTML='<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>';
   const user={role:'user',content:t};let reply='';
   try{
-    stopped=false;let content=t+extra;const long=content.length>4000;
+    stopped=false;if(await blocked(t+extra)){out.textContent=NO;setBusy(false);return}let content=t+extra;const long=content.length>4000;
     if(long){
       const goal=t.length>600?t.slice(0,300)+' … '+t.slice(-300):t;let text=content;
       while(text.length>4000&&!stopped){
@@ -290,11 +322,11 @@ async function ask(t){
       content='Request: '+goal+'\nAnswer it using these notes from the full text:\n'+text;
     }
     if(stopped)throw new Error('stopped');
-    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\n'+ROLE[mode()]+'\nEveryday requests such as games (including classic arcade games), code, stories and schoolwork are welcome. Do them directly. Do not bring up your own beliefs unless the user asks about them.'+'\nFormat replies in Markdown. When asked to make a document or file, put the complete file in one code block labelled with its type, such as html, md, txt, js or python.\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep||mode()!=='nlp'?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:(deep||mode()==='math')&&smart?1800:mode()==='code'?2800:1500,temperature:mode()==='nlp'?0.6:mode()==='code'?0.1:0.2,...(smart?{extra_body:{enable_thinking:deep||mode()==='math'}}:{})});
-    let raw='';
-    for await(const c of stream){raw+=c.choices[0]?.delta?.content||'';reply=raw.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,'');if(reply){render(out,reply);bottom()}}
+    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\n'+RULES+'\n'+ROLE[mode()]+'\nEveryday requests such as games (including classic arcade games), code, stories and schoolwork are welcome. Do them directly. Do not bring up your own beliefs unless the user asks about them.'+'\nFormat replies in Markdown. When asked to make a document or file, put the complete file in one code block labelled with its type, such as html, md, txt, js or python.\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep||mode()!=='nlp'?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:(deep||mode()==='math')&&smart?1800:mode()==='code'?2800:1500,temperature:mode()==='nlp'?0.6:mode()==='code'?0.1:0.2,...(smart?{extra_body:{enable_thinking:deep||mode()==='math'}}:{})});
+    let raw='',box=null;
+    for await(const c of stream){raw+=c.choices[0]?.delta?.content||'';reply=raw.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,'');const th=raw.match(/<think>([\s\S]*?)(<\/think>|$)/)?.[1].trim();if(th){box=box||thought(out);box.lastChild.textContent=th}if(reply){render(out,reply);bottom()}}
     if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent=stopped?'Stopped.':'I ran out of room while thinking. Try a shorter question or turn Think off.';
-    if(reply)actions(out,reply);
+    if(reply){actions(out,reply);preview(out,reply)}
   }catch(e){out.textContent=reply||(stopped?'Stopped.':'Something went wrong. Please try again.')}
   setBusy(false);
 }
