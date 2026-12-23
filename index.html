@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luna, a Nitrogen product</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&icon_names=add,arrow_upward,auto_awesome,bar_chart,calendar_today,chat_bubble,code,content_copy,edit_square,grid_view,help,lightbulb,mic,stop,visibility&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0&icon_names=ac_unit,add,arrow_upward,auto_awesome,bar_chart,calendar_today,chat_bubble,code,content_copy,edit_square,grid_view,help,lightbulb,mic,stop,visibility&display=block">
 <style>
 :root{--bg:#fff;--surface:#f0f4f9;--ink:#1f1f1f;--soft:#5f6368;--a:#4f7df0;--b:#9a63d8;--c:#d9688a;--g:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#131314;--surface:#1e1f20;--ink:#e3e3e3;--soft:#a8abb0;color-scheme:dark}}
@@ -90,6 +90,10 @@ select{background:transparent;border-radius:.6rem;color:var(--soft)}select optio
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .material-symbols-rounded{font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;font-size:1.3rem;line-height:1;width:1em;overflow:hidden;white-space:nowrap;display:inline-block;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased}
 .card>i .material-symbols-rounded{font-size:1.9rem}.chips button .material-symbols-rounded{color:var(--a)}
+:root{--snow:#9db4d6}@media(prefers-color-scheme:dark){:root{--snow:#eef2f8}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+#snowbtn{position:fixed;top:calc(.7rem + env(safe-area-inset-top,0px));right:.8rem;z-index:21;background:none;color:var(--soft);padding:.45rem;display:grid}
+#snowbtn[aria-pressed="true"]{color:var(--a)}
 </style></head><body>
 <aside><b>Luna</b><small>a Nitrogen product</small><button type="button" id="new"><i data-i="edit"></i><span>New chat</span></button><a href="#models"><i data-i="grid"></i><span>Models</span></a><a href="#why"><i data-i="spark"></i><span>Why Luna</span></a><a href="#faq"><i data-i="help"></i><span>Questions</span></a></aside>
 <main>
@@ -312,4 +316,47 @@ refresh();
 new MutationObserver(()=>document.body.classList.toggle('talking',log.children.length>1)).observe(log,{childList:true});
 $('new').onclick=()=>{if(busy)return;history.length=0;while(log.children.length>1)log.lastChild.remove();setFile(null);$('q').value='';scrollTo(0,0)};
 document.querySelectorAll('.card').forEach(c=>c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')});
-</script></body></html>
+</script><canvas id="snow" aria-hidden="true"></canvas>
+<button type="button" id="snowbtn" aria-label="Snow" title="Snow"><span class="material-symbols-rounded" aria-hidden="true">ac_unit</span></button>
+<script>
+(()=>{
+const c=document.getElementById('snow'),x=c.getContext('2d'),b=document.getElementById('snowbtn'),f=document.getElementById('f');
+const W=4,MAX=16,m={x:-999,y:-999,vx:0};
+let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,w,h,flakes=[],pile=[],raf=0,last=0;
+try{const v=localStorage.getItem('luna-snow');if(v)on=v==='1'}catch{}
+const make=(y,px=Math.random()*w,vx=0,vy=20)=>({x:px,y,vx,vy,r:1+Math.random()*2,p:Math.random()*6.3});
+function size(){const d=devicePixelRatio||1;w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.min(180,w*h/7000|0)},()=>make(Math.random()*h))}
+function frame(t){
+  const dt=Math.min((t-last)/1000,.05);last=t;x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(c).getPropertyValue('--snow');
+  const R=f.getBoundingClientRect(),inset=18,left=R.left+inset,n=Math.max(0,(R.width-2*inset)/W|0);
+  if(pile.length!==n)pile=Array(n).fill(0);
+  const wind=Math.sin(t/4000)*18+Math.sin(t/1700)*8;
+  for(const s of flakes){
+    const py=s.y,dx=s.x-m.x,dy=s.y-m.y,d=Math.hypot(dx,dy);
+    if(d<90&&d>0){const k=(90-d)*9*dt;s.vx+=dx/d*k+m.vx*dt*.6;s.vy+=dy/d*k}
+    s.vx+=(wind+Math.sin(t/600+s.p)*14-s.vx)*1.6*dt;
+    s.vy+=(18+s.r*18-s.vy)*2*dt;
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+    const i=(s.x-left)/W|0;
+    if(i>=0&&i<n&&s.vy>0){const top=R.top-pile[i];
+      if(py<=top+1&&s.y>=top){if(pile[i]<MAX)pile[i]+=s.r*.9;Object.assign(s,make(-5));continue}}
+    if(s.y>h+5)Object.assign(s,make(-5));
+    if(s.x<-5)s.x=w+5;else if(s.x>w+5)s.x=-5;
+    x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}
+  for(let i=0;i<n-1;i++){const d=pile[i]-pile[i+1];if(Math.abs(d)>1.2){const q=(d-Math.sign(d)*1.2)/2;pile[i]-=q;pile[i+1]+=q}}
+  for(let i=0;i<n;i++){const px=left+i*W;
+    if(pile[i]>2&&Math.abs(px-m.x)<16&&Math.abs(R.top-m.y)<30){pile[i]*=.5;
+      if(flakes.length<300)flakes.push(make(R.top-20,px,m.vx*.4+(Math.random()-.5)*60,-60))}}
+  if(n){x.beginPath();x.moveTo(left-6,R.top+1);pile.forEach((v,i)=>x.lineTo(left+i*W,R.top+1-v));x.lineTo(left+n*W+6,R.top+1);x.fill()}
+  m.vx*=.9;raf=requestAnimationFrame(frame)}
+function set(v){on=v;b.setAttribute('aria-pressed',v);cancelAnimationFrame(raf);
+  if(v){last=performance.now();raf=requestAnimationFrame(frame)}else{x.clearRect(0,0,w,h);pile=[]}}
+addEventListener('resize',size);
+addEventListener('pointermove',e=>{m.vx=Math.max(-400,Math.min(400,(e.clientX-m.x)*20));m.x=e.clientX;m.y=e.clientY});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch')m.x=m.y=-999});
+b.onclick=()=>{set(!on);try{localStorage.setItem('luna-snow',on?'1':'0')}catch{}};
+size();set(on);
+})();
+</script>
+</body></html>
