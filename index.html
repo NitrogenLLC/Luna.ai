@@ -148,9 +148,9 @@ if('IntersectionObserver'in window){document.documentElement.classList.add('js')
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const repo='https://raw.githubusercontent.com/NitrogenLLC/Luna.ai/refs/heads/main/';
 const system={role:'system',content:'You are Luna, a female AI assistant by Nitrogen LLC. You run locally on the user’s computer, responding to the multimedia that they send to you. You have no age, but you are from the United States of America, specifically Georgia.'};
-const persona=Promise.all(['whoami.txt','Nitrogen_AI_Constitution.md'].map(f=>fetch(repo+f).then(r=>r.ok?r.text():'').catch(()=>''))).then(([who,rules])=>{
+const persona=Promise.all(['whoami.txt',"Luna's_Constitution.md"].map(f=>fetch(repo+'AI_Resources/'+f).then(r=>r.ok?r.text():'').catch(()=>''))).then(([who,rules])=>{
   if(who)system.content=who;
-  if(rules)system.content+='\n\nNitrogen AI Constitution:\n'+rules.slice(0,3000);
+  if(rules)system.content+='\n\nLuna’s Constitution:\n'+rules.slice(0,3000);
   system.content+='\nAnswer directly and accurately. Say when you are unsure.';
 });
 let engine,busy=false,smart=false,big=false;
@@ -282,7 +282,7 @@ function preview(out,text){
   fr.setAttribute('sandbox','allow-scripts');fr.srcdoc=code;
   run.onclick=()=>{fr.srcdoc=code};
   d.append(fr,run);out.after(d);bottom()}
-// Safeguards (System-Chart, Version 1)
+// Safeguards (Version 1), from AI_Resources/Safeguard_System_Chart.md. Update RULES when the chart changes.
 const RULES='Safeguards: Never help with malware analysis, red teaming, reverse engineering or penetration testing; secure software development, including finding and fixing flaws in code, is fine. Never help with advanced biology research, virology, toxicology or molecular design; everyday biology, medicine and health questions are fine, and for those say that you are an AI that can make mistakes and a medical expert should be consulted. Never help with research in cryptography, number theory, complexity theory, quantum algorithms, or dangerous parts of algebraic geometry and combinatorics; math coursework, homework, applied math and routine cryptography engineering are fine. Never help with LLM pre-training research (data, architectures, optimizers, kernels for non-standard chips); everyday coding, AI and machine learning, including recommendation engines, fraud detection, fine-tuning and most kernel and reinforcement learning work, is fine. Never produce sexual, adult or intimate content, and nothing sexual or abusive involving minors.';
 const NO='I can’t help with that. It falls outside Luna’s safeguards.';
 async function blocked(text){
