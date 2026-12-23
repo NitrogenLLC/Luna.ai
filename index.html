@@ -241,7 +241,7 @@ async function ask(t){
       content='Request: '+goal+'\nAnswer it using these notes from the full text:\n'+text;
     }
     if(stopped)throw new Error('stopped');
-    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\n'+ROLE[mode()]+'\nFormat replies in Markdown. When asked to make a document or file, put the complete file in one code block labelled with its type, such as html, md, txt, js or python.\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep||mode()!=='nlp'?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:(deep||mode()==='math')&&smart?1800:mode()==='code'?1800:1500,temperature:mode()==='nlp'?0.6:0.2,...(smart?{extra_body:{enable_thinking:deep||mode()==='math'}}:{})});
+    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\n'+ROLE[mode()]+'\nEveryday requests such as games (including classic arcade games), code, stories and schoolwork are welcome. Do them directly. Do not bring up your own beliefs unless the user asks about them.'+'\nFormat replies in Markdown. When asked to make a document or file, put the complete file in one code block labelled with its type, such as html, md, txt, js or python.\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep||mode()!=='nlp'?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:(deep||mode()==='math')&&smart?1800:mode()==='code'?2600:1500,temperature:mode()==='nlp'?0.6:0.2,...(smart?{extra_body:{enable_thinking:deep||mode()==='math'}}:{})});
     let raw='';
     for await(const c of stream){raw+=c.choices[0]?.delta?.content||'';reply=raw.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,'');if(reply){render(out,reply);bottom()}}
     if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent=stopped?'Stopped.':'I ran out of room while thinking. Try a shorter question or turn Think off.';
@@ -257,6 +257,7 @@ $('f').onsubmit=e=>{
   run();
 };
 function run(){
+  if(mode()==='nlp'&&/\b(code|html|javascript|python|css|game|app|website|script)\b/i.test($('q').value)){$('model').value='code';refresh()}
   if(!engine){add('Wake Luna first for word problems.');return}
   const t=$('q').value.trim()||(file?'Summarize this file.':'');if(t)ask(t);
 };
