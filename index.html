@@ -52,6 +52,9 @@ aside{background:var(--surface);gap:.2rem}#new{margin-bottom:.6rem;background:va
 .card>i{color:var(--b);margin-bottom:.6rem}.card>i svg{width:1.8rem;height:1.8rem}.card button{margin-top:1rem}
 .copy{background:none;color:var(--soft);padding:.4rem;margin-top:.3rem}
 .chips button svg{color:var(--a)}
+.msg.md{white-space:normal}.md>p:first-child{display:inline}.md pre{background:var(--surface);padding:1rem;border-radius:1rem;overflow-x:auto;font-size:.95rem}
+.md table{border-collapse:collapse;display:block;overflow-x:auto}.md td,.md th{border:1px solid #8886;padding:.3rem .7rem}.md a{color:var(--a)}
+.acts{display:flex;gap:.3rem;align-items:center}.copy{font-size:.95rem}
 @media(max-width:760px){aside span{display:none}body{display:block}aside{height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:.6rem}aside small{display:none}.frame{height:calc(100vh - 7rem)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -111,7 +114,30 @@ const persona=Promise.all(['whoami.txt','Nitrogen_AI_Constitution.md'].map(f=>fe
 });
 let engine,busy=false,smart=false;
 const opts=()=>smart?{extra_body:{enable_thinking:false}}:{};
-let deep=false;
+let deep=false,md=null;
+Promise.all([import('https://cdn.jsdelivr.net/npm/marked@12.0.2/+esm'),import('https://cdn.jsdelivr.net/npm/dompurify@3.5.0/+esm')]).then(([m,d])=>md=t=>d.default.sanitize(m.marked.parse(t,{breaks:true}),{USE_PROFILES:{html:true},FORBID_TAGS:['img','style','form','input','button','video','audio','picture','source'],FORBID_ATTR:['style','class','id']}).replace(/<a /g,'<a target="_blank" rel="noopener noreferrer" ')).catch(()=>{});
+function render(el,t){
+  if(!md){el.textContent=t;return}
+  // keep the code language so files get the right type
+  const langs=[...t.matchAll(/^```([\w-]*)[^\n]*\n[\s\S]*?^```/gm)].map(m=>m[1].toLowerCase());
+  el.classList.add('md');el.innerHTML=md(t);
+  el.querySelectorAll('pre').forEach((pre,i)=>pre.dataset.lang=langs[i]||'');
+}
+function save(text,ext){
+  const a=document.createElement('a'),type={html:'text/html',md:'text/markdown'}[ext]||'text/plain';
+  a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}));a.download='luna-document.'+ext;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function tool(label,fn,name){const b=document.createElement('button');b.type='button';b.className='copy';b.innerHTML=label;b.setAttribute('aria-label',name);b.onclick=fn;return b}
+function actions(out,reply){
+  out.querySelectorAll('pre').forEach(pre=>{
+    const lang=pre.dataset.lang,ext={html:'html',md:'md',markdown:'md',txt:'txt',text:'txt'}[lang];
+    if(ext)pre.after(tool('Download .'+ext,()=>save(pre.textContent,ext),'Download .'+ext+' file'));
+  });
+  const bar=document.createElement('div');bar.className='acts';
+  bar.append(tool(icon('copy'),()=>navigator.clipboard?.writeText(reply).catch(()=>{}),'Copy reply'),tool('.md',()=>save(reply,'md'),'Save reply as Markdown'),tool('.txt',()=>save(reply,'txt'),'Save reply as text'));
+  out.append(bar);
+}
 const P={edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',spark:'M12 3c1 5 4 8 9 9-5 1-8 4-9 9-1-5-4-8-9-9 5-1 8-4 9-9z',help:'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01',plus:'M12 5v14M5 12h14',send:'M12 19V5M6 11l6-6 6 6',stop:'M7 7h10v10H7z',bulb:'M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2z',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',chat:'M4 5h16v11H9l-5 4z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',bot:'M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01',copy:'M9 9h11v11H9zM5 15H4V4h11v1'};
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[k]+'"/></svg>';
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=icon(e.dataset.i));
@@ -225,11 +251,11 @@ async function ask(t){
       content='Request: '+goal+'\nAnswer it using these notes from the full text:\n'+text;
     }
     if(stopped)throw new Error('stopped');
-    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:deep&&smart?1800:800,temperature:0.5,...(smart?{extra_body:{enable_thinking:deep}}:{})});
+    const stream=await engine.chat.completions.create({messages:[{role:'system',content:system.content+'\nFormat replies in Markdown. When asked to make a document or file, put the complete file in one code block labelled html, md or txt.\nToday is '+new Date().toDateString()+'.'},...(long?[]:history.slice(deep?-2:-6).map(m=>({role:m.role,content:m.content.slice(0,700)}))),{role:'user',content}],stream:true,max_tokens:deep&&smart?1800:1500,temperature:0.5,...(smart?{extra_body:{enable_thinking:deep}}:{})});
     let raw='';
-    for await(const c of stream){raw+=c.choices[0]?.delta?.content||'';reply=raw.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,'');if(reply){out.textContent=reply;bottom()}}
+    for await(const c of stream){raw+=c.choices[0]?.delta?.content||'';reply=raw.replace(/<think>[\s\S]*?(<\/think>\s*|$)/g,'');if(reply){render(out,reply);bottom()}}
     if(reply)history.push(user,{role:'assistant',content:reply});else out.textContent=stopped?'Stopped.':'I ran out of room while thinking. Try a shorter question or turn Think off.';
-    if(reply){const b=document.createElement('button');b.type='button';b.className='copy';b.setAttribute('aria-label','Copy reply');b.innerHTML=icon('copy');b.onclick=()=>navigator.clipboard?.writeText(reply).catch(()=>{});out.append(document.createElement('br'),b)}
+    if(reply)actions(out,reply);
   }catch(e){out.textContent=reply||(stopped?'Stopped.':'Something went wrong. Please try again.')}
   setBusy(false);
 }
